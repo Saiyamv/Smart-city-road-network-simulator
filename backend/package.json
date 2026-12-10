@@ -6,6 +6,6 @@
   "scripts": {
     "start": "node server.js"
   },
-  "author": "",
+  "author": "DEV-Nitish",
   "license": "MIT"
 }
