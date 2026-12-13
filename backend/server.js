@@ -1,5 +1,4 @@
 const http = require('http');
-const url = require('url');
 const fs = require('fs');
 const path = require('path');
 const { execFile, execSync } = require('child_process');
@@ -74,7 +73,9 @@ function runSimulator(source, destination, algorithm) {
 
 async function handleApiRoute(reqUrl, res) {
   setCorsHeaders(res);
-  const { source, destination, algorithm } = reqUrl.query;
+  const source = reqUrl.searchParams.get('source');
+  const destination = reqUrl.searchParams.get('destination');
+  const algorithm = reqUrl.searchParams.get('algorithm');
 
   if (!source || !destination || !algorithm) {
     res.writeHead(400, { 'Content-Type': 'application/json' });
@@ -126,11 +127,11 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  const parsed = url.parse(req.url, true);
-  const pathname = parsed.pathname;
+  const requestUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  const pathname = requestUrl.pathname;
 
   if (pathname === '/api/route') {
-    handleApiRoute(parsed, res);
+    handleApiRoute(requestUrl, res);
     return;
   }
 
@@ -143,8 +144,8 @@ const server = http.createServer((req, res) => {
   }
 
   // Safe static serving with directory traversal protection
-  const safePath = path.normalize(path.join(frontendDir, pathname));
-  if (!safePath.startsWith(frontendDir)) {
+  const safePath = path.resolve(frontendDir, `.${pathname}`);
+  if (safePath !== frontendDir && !safePath.startsWith(`${frontendDir}${path.sep}`)) {
     res.writeHead(403, { 'Content-Type': 'text/plain' });
     res.end('403 Forbidden');
     return;

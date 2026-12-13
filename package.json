@@ -5,7 +5,6 @@
   "private": true,
   "scripts": {
     "build": "g++ -std=c++17 cpp/main.cpp cpp/graph.cpp -o cpp/simulator.exe",
-    "build:root": "g++ -std=c++17 main.cpp graph.cpp -o simulator.exe",
     "start": "node backend/server.js",
     "test": "node tests/test_all_pairs.js"
   },
